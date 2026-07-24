@@ -1,0 +1,12 @@
+{
+  "alert_id": "ALT-2026-0003",
+  "timestamp": "2026-07-24T02:05:00Z",
+  "event_type": "authentication",
+  "severity": "medium",
+  "src_ip": "198.51.100.23",
+  "dest_host": "vpn-gateway-01",
+  "user": "admin",
+  "failed_attempts": 47,
+  "window_minutes": 5,
+  "message": "47 failed VPN authentication attempts for user 'admin' from 198.51.100.23 within 5 minutes, followed by one successful login."
+}

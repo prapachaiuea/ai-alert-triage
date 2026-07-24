@@ -1,0 +1,14 @@
+{
+  "alert_id": "ALT-2026-0001",
+  "timestamp": "2026-07-24T14:32:10Z",
+  "event_type": "network_connection",
+  "severity": "medium",
+  "src_ip": "10.0.4.22",
+  "dest_ip": "203.0.113.55",
+  "dest_port": 4444,
+  "protocol": "tcp",
+  "hostname": "WKSTN-FIN-014",
+  "process": "powershell.exe",
+  "user": "j.suwan",
+  "message": "Endpoint WKSTN-FIN-014 established an outbound TCP connection to 203.0.113.55:4444 from powershell.exe. Destination port is commonly associated with reverse-shell frameworks."
+}

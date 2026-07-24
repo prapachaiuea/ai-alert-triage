@@ -1,0 +1,11 @@
+{
+  "alert_id": "ALT-2026-0004",
+  "timestamp": "2026-07-24T18:47:29Z",
+  "event_type": "dns_query",
+  "severity": "medium",
+  "hostname": "SRV-APP-07",
+  "src_ip": "10.0.2.11",
+  "queried_domain": "a1b2c3d4e5f6.dyn-updates.example",
+  "query_interval_seconds": 60,
+  "message": "SRV-APP-07 has queried a1b2c3d4e5f6.dyn-updates.example every 60 seconds for the past 3 hours, consistent with C2 beaconing behavior."
+}

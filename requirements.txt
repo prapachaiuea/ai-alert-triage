@@ -1,0 +1,9 @@
+pydantic==2.13.4
+iocextract==1.16.1
+mitreattack-python==6.1.0
+httpx==0.28.1
+typer==0.27.0
+python-dotenv==1.2.2
+anthropic==0.120.0
+pytest==9.1.1
+ruff==0.16.0
