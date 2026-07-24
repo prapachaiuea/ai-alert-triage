@@ -29,6 +29,9 @@ _FILE_EXTENSIONS = {
 }
 
 
+_SCHEME_URL_RE = re.compile(r"[a-zA-Z][a-zA-Z0-9+.\-]*://\S+")
+
+
 def _looks_like_real_domain(candidate: str) -> bool:
     labels = candidate.split(".")
     if labels[-1].lower() in _FILE_EXTENSIONS:
@@ -82,12 +85,18 @@ def extract_iocs(text: str) -> list[IOC]:
     for h in iocextract.extract_sha256_hashes(text):
         add(h, "sha256")
 
+    # Self-contained check (doesn't depend on iocextract's URL list, which
+    # showed non-deterministic behavior across environments for scheme-less
+    # defanged input during development): a domain is "already part of a
+    # URL" only if the text has a real "scheme://" immediately preceding it.
     domain_source = _DOMAIN_DEFANG_RE.sub(".", text)
+    real_url_text = " ".join(_SCHEME_URL_RE.findall(domain_source))
+
     for match in _DOMAIN_RE.finditer(domain_source):
         candidate = match.group(0)
         if re.fullmatch(r"[0-9.]+", candidate):
             continue  # IPv4-shaped, already handled above
-        if any(candidate in url for url in urls):
+        if candidate in real_url_text:
             continue  # already represented as part of a captured URL
         if not _looks_like_real_domain(candidate):
             continue
