@@ -17,17 +17,19 @@ alert (JSON or raw log)
   -> Markdown triage report
 ```
 
-Every external dependency in that pipeline degrades honestly instead of crashing or faking a result — see "No API keys yet?" below.
+## Requirements — API keys
 
-## No API keys yet? It still works.
+This tool is built to call three external services. **To get the real, intended experience (an actual LLM analysis and real threat-intel lookups), you need your own API keys**, all free tier:
 
-This was built and is fully usable **without any API key**:
+| Key | Used for | Get it at |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | The actual LLM triage analysis — without this, you get a rule-based stand-in, not a real AI analysis | https://console.anthropic.com/ |
+| `VIRUSTOTAL_API_KEY` | Real IP/domain/URL/file-hash reputation lookups | https://www.virustotal.com/gui/my-apikey |
+| `ABUSEIPDB_API_KEY` | Real IP abuse-confidence scoring | https://www.abuseipdb.com/account/api |
 
-- **No `VIRUSTOTAL_API_KEY` / `ABUSEIPDB_API_KEY`** → the enrichment table shows `unavailable (no API key configured)` for each indicator, not a fake score.
-- **No `ANTHROPIC_API_KEY`** → the CLI automatically uses `OfflineAnalyzer`, a small deterministic, rule-based stand-in instead of a real LLM call. It's conservative by design: when its simple rules aren't confident, it returns `needs_review` and never guesses an ATT&CK technique ID, rather than fabricating a plausible-looking answer. Every report generated this way is clearly labeled `analysis_source: offline_fallback` — it is never presented as an LLM analysis.
-- **No cached ATT&CK dataset** (`python scripts/fetch_attack_data.py` not yet run) → technique validation reports `unavailable`, not a crash.
+Copy `.env.example` to `.env` and fill these in — see Setup below. None of them cost anything on the free tier.
 
-Real integrations are fully implemented and activate the moment real keys are in `.env` — nothing needs to change in the code.
+**Don't have keys yet?** The tool still runs end-to-end without any of them — every external dependency degrades to a clearly-labeled `unavailable`/`offline_fallback` state instead of crashing or faking a result (details in "No API keys yet?" further down). That resilience was a deliberate design choice, but it's a fallback for when a key is missing, not the point of the project — the real point is the AI-assisted analysis these three services power.
 
 ## Setup
 
@@ -49,6 +51,16 @@ triage --input data/samples/02_malware_hash_detection.json --output report.md
 ```
 
 Five sanitized sample alerts are in `data/samples/`: a suspicious outbound connection, a malware hash detection (the real EICAR test signature — safe, industry-standard), a brute-force login, a DNS-beacon pattern, and one alert with a live prompt-injection payload embedded in a log field, to demonstrate the guard.
+
+## No API keys yet? It still works — but it's a fallback, not the goal
+
+If you skip `.env` entirely, the tool still runs end-to-end instead of crashing:
+
+- **No `VIRUSTOTAL_API_KEY` / `ABUSEIPDB_API_KEY`** → the enrichment table shows `unavailable (no API key configured)` for each indicator, not a fake score.
+- **No `ANTHROPIC_API_KEY`** → the CLI automatically uses `OfflineAnalyzer`, a small deterministic, rule-based stand-in instead of a real LLM call. It's conservative by design: when its simple rules aren't confident, it returns `needs_review` and never guesses an ATT&CK technique ID, rather than fabricating a plausible-looking answer. Every report generated this way is clearly labeled `analysis_source: offline_fallback` — it is never presented as an LLM analysis.
+- **No cached ATT&CK dataset** (`python scripts/fetch_attack_data.py` not yet run) → technique validation reports `unavailable`, not a crash.
+
+This exists so the tool is still inspectable and testable without spending anything or waiting on key approval — **not** as a suggestion that you should skip getting real keys. Real integrations are fully implemented and activate the moment real keys are in `.env`, no code changes needed.
 
 ## Security design
 
